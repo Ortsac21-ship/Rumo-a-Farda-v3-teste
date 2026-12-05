@@ -1,11 +1,32 @@
-RUMO À FARDA — PACOTE V3.0 (BASE DE IMPLEMENTAÇÃO)
-Arquivos: index.html, manifest.json, sw.js.
+RUMO À FARDA — VERSÃO 3.1 (REPOSITÓRIO DE TESTE)
 
-IMPORTANTE:
-- Faça backup da versão publicada antes de substituir arquivos.
-- Este pacote amplia a interface com escolha de carreira/estado, Passo a Passo do Guerreiro, cronômetros e registros locais do Personal TAF, e protótipo local da Confraria.
-- A escolha de carreira é salva somente neste navegador. A curadoria de editais, provas, gabaritos, aulas e vídeos oficiais ainda precisa ser realizada por carreira/seleção e validada com fontes oficiais. Não há previsão automática de edital.
-- A Confraria deste pacote NÃO é uma rede social multiusuário: posts ficam apenas no dispositivo. Para contas, feed entre pessoas, seguidores, bloqueio/denúncia e privacidade efetiva, é necessário configurar backend, autenticação, banco de dados e políticas de acesso (por exemplo, Supabase). Não publique como rede social pronta.
-- O TAF fornece cronômetros e registro local, não substitui orientação profissional nem define índices oficiais.
-- Privacidade: não insira dados pessoais em publicações. A aplicação deve cumprir a LGPD. A frase sobre boas práticas americanas não representa certificação nem declaração de conformidade com leis dos EUA.
-- Antes da publicação, testar no celular e conferir o service worker e os dados locais.
+O QUE ESTÁ IMPLEMENTADO NESTA VERSÃO
+- Aplicação web responsiva, com instalação PWA e cache básico para uso offline após o primeiro carregamento.
+- Painel inicial, rotina semanal e missão de estudo.
+- Biblioteca com oito aulas introdutórias.
+- Oito avaliações específicas, com 10 questões cada e correção comentada.
+- Treino geral com 10 questões, correção e prevenção de pontuação duplicada.
+- Diário de estudos, histórico e estatísticas locais.
+- Plano configurável por dias, duração e horário preferido.
+- Progressão por pontos, patentes simbólicas e insígnias.
+- Escolha de carreira/estado/cargo salva localmente.
+- Personal TAF com cronômetros independentes e histórico local.
+- Confraria em modo local: rascunhos/publicações neste aparelho, preferência de privacidade local e exclusão de publicações.
+- Exportação e importação de backup JSON com validação básica.
+
+LIMITAÇÕES IMPORTANTES
+- Esta versão NÃO é uma rede social multiusuário. Publicações e preferências da Confraria não são transmitidas a outras pessoas.
+- Não há autenticação, sincronização entre aparelhos, seguidores reais, bloqueio, denúncia ou feed compartilhado. Isso requer backend, banco de dados, regras de acesso e testes de segurança.
+- A seleção de carreira é guardada localmente, mas a central ainda não contém curadoria completa de editais, provas, gabaritos, requisitos, matérias e índices de TAF para todas as instituições brasileiras.
+- Não há previsão automática de editais. Não tratar estimativas como informação oficial.
+- O Personal TAF registra tempos e resultados, mas não prescreve treinamento nem valida índices oficiais.
+- Notificações dependem do navegador e do aplicativo permanecer aberto; push em segundo plano não está configurado.
+- Os dados ficam no armazenamento local do navegador. Limpar dados do site pode apagá-los. Exporte backups periodicamente.
+- A frase sobre boas práticas americanas não representa certificação nem conformidade automática com leis dos EUA. O projeto deve observar a LGPD e receber revisão jurídica/técnica antes de uso público.
+
+PUBLICAÇÃO
+- Este é o repositório de TESTE: Rumo-a-Farda-v3-teste.
+- Não copiar para o repositório de produção sem autorização específica e testes.
+- Depois de atualizar o código, o GitHub Pages pode levar alguns instantes para publicar.
+- Para evitar arquivos antigos em cache, feche e reabra o app ou atualize a página. O service worker usa cache versionado.
+
