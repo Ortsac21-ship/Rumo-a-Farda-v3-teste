@@ -43,3 +43,12 @@ PUBLICAÇÃO
 VERSÃO 3.2
 - Incluída a central regional de Inteligência de Editais, com filtros por RJ, SP, MG, DF e Nacional, e por área de carreira.
 - A central usa fontes oficiais e apresenta o status com cautela; não substitui a leitura do edital e não promete monitoramento automático.
+
+
+VERSÃO 3.3 — AMPLIAÇÃO DE CARREIRAS
+- Cobertura por estado limitada a RJ, SP, MG e DF para carreiras estaduais.
+- Inclusão das Polícias Militares, Polícias Civis, Polícias Penais e Corpos de Bombeiros Militares desses quatro entes, com links institucionais de acompanhamento.
+- Inclusão das Forças Armadas: Exército Brasileiro, Marinha do Brasil e Força Aérea Brasileira.
+- Inclusão da Força Nacional de Segurança Pública, com aviso de que a mobilização não é concurso público comum aberto a qualquer pessoa; depende de elegibilidade, indicação/mobilização institucional e processo definido pelo MJSP.
+- Incluída a Polícia Rodoviária Federal e mantida a Polícia Federal na abrangência nacional.
+- Os links são portas de entrada oficiais, não confirmação de edital aberto. Situação, requisitos, etapas e prazos devem ser confirmados no edital vigente.
