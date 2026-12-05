@@ -34,7 +34,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
  <div class="stat"><strong id="accuracy">—</strong><span>aproveitamento nos quizzes</span></div>
 </div>
 <div class="nav">
- <button class="active" data-tab="inicio">Início</button><button data-tab="estudar">Estudar</button><button data-tab="questoes">Questões</button><button data-tab="registro">Meu diário</button><button data-tab="plano">Plano</button><button data-tab="jornada">Minha jornada</button><button data-tab="carreira">Minha carreira</button><button data-tab="guerreiro">Passo a passo</button><button data-tab="taf">Personal TAF</button><button data-tab="confraria">Confraria</button>
+ <button class="active" data-tab="inicio">Início</button><button data-tab="estudar">Estudar</button><button data-tab="questoes">Questões</button><button data-tab="registro">Meu diário</button><button data-tab="plano">Plano</button><button data-tab="jornada">Minha jornada</button><button data-tab="carreira">Minha carreira</button><button data-tab="guerreiro">Passo a passo</button><button data-tab="taf">Personal TAF</button><button data-tab="editais">Inteligência de Editais</button><button data-tab="confraria">Confraria</button>
 </div>
 <section id="inicio" class="tab">
  <div class="panel">
@@ -101,6 +101,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
   <div id="careerSaved" class="feedback">A seleção ainda não foi configurada.</div>
  </div>
  <div class="panel"><h3>Central de editais</h3><p>O aplicativo deve apresentar edital vigente, provas anteriores, gabaritos, disciplinas, requisitos e etapas físicas/médicas apenas quando houver fonte oficial identificada.</p><p class="pill">Status inicial: aguardando curadoria de fontes oficiais</p><p class="muted">Não há previsão automática de próximo edital. Uma previsão só será exibida com fonte, data de consulta e indicação clara de que não é confirmação oficial.</p></div>
+</section>
+<section id="editais" class="tab hidden">
+ <div class="panel"><h2>Inteligência de Editais</h2><p class="muted">Central regional de concursos de segurança pública. Curadoria inicial: RJ, SP, MG e DF, além das carreiras federais.</p>
+ <div class="feedback"><b>Como ler os status:</b> “Edital publicado” significa que existe documento oficial; “em andamento” indica fases do certame, não necessariamente inscrições abertas; “anunciado/planejamento” não substitui edital. Sempre confira a publicação mais recente na fonte oficial.</div>
+ <label>Estado ou abrangência</label><select id="noticeState" onchange="renderNoticeBoard()"><option value="Todos">Todos os estados incluídos</option><option value="RJ">Rio de Janeiro</option><option value="SP">São Paulo</option><option value="MG">Minas Gerais</option><option value="DF">Distrito Federal</option><option value="Nacional">Federal / Nacional</option></select>
+ <label>Área</label><select id="noticeArea" onchange="renderNoticeBoard()"><option value="Todas">Todas as áreas</option><option value="PM">Polícia Militar</option><option value="Bombeiros">Corpo de Bombeiros</option><option value="Civil">Polícia Civil</option><option value="Penal">Polícia Penal</option><option value="Federal">Polícia Federal / PRF</option><option value="Portal">Portal geral de concursos</option></select>
+ <p class="muted" id="noticeCount">Carregando fontes oficiais…</p></div><div id="noticeBoard"></div>
+ <div class="panel"><h3>O que esta versão oferece</h3><ul><li>Organiza links oficiais por estado, instituição e carreira.</li><li>Diferencia edital publicado de anúncio ou planejamento.</li><li>Abre os portais oficiais para consultar edital, retificações, cronograma, provas e resultados.</li><li>Prepara a estrutura para extrair disciplinas, requisitos, etapas e conteúdo programático dos PDFs.</li></ul><p class="muted"><b>Limite:</b> esta central não monitora sites automaticamente em segundo plano. A página oficial da instituição sempre prevalece. Não exibimos previsões como se fossem editais publicados.</p><p class="muted">Última curadoria inicial: 05/12/2026.</p></div>
 </section>
 <section id="guerreiro" class="tab hidden">
  <div class="panel"><h2>Passo a Passo do Guerreiro</h2><p class="muted">A patente representa domínio de estudo, não posto militar real. A preparação física começa conforme os requisitos e a condição individual, sem esperar uma patente.</p>
@@ -283,7 +291,7 @@ function showTabV3(id){
  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
  const target=document.getElementById(id); if(target) target.classList.remove('hidden');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
- if(id==='taf') renderTafHistory(); if(id==='confraria'){renderLocalFeed();}
+ if(id==='taf') renderTafHistory(); if(id==='confraria'){renderLocalFeed();} if(id==='editais') renderNoticeBoard();
 }
 document.querySelectorAll('.nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTabV3(b.dataset.tab)));
 function saveCareerV3(){
@@ -300,6 +308,33 @@ function loadCareerV3(){
  document.getElementById('careerSaved').textContent=`Missão carregada: ${d.name||d.area} • ${d.state} • ${d.role||'cargo a definir'}.`;
  }catch(e){document.getElementById('careerSaved').textContent='Não foi possível carregar a missão salva.'}
 }
+
+const noticeSources=[
+{state:'RJ',area:'Bombeiros',name:'CBMERJ — CFO Oficial Combatente 2026',status:'Edital publicado • fases do certame',detail:'Edital oficial do Curso de Formação de Oficiais. Acompanhe retificações, prova, TAF, THE, saúde e exame documental. Não confundir com inscrições abertas.',url:'https://www.cbmerj.rj.gov.br/wp-content/uploads/2025/12/Edital-CFO-2026.pdf',portal:'https://www.cbmerj.rj.gov.br/cursos-e-concursos/'},
+{state:'RJ',area:'Bombeiros',name:'CBMERJ — Cursos e Concursos',status:'Portal oficial de editais e resultados',detail:'Reúne seleções temporárias, concursos de oficiais e praças, retificações, convocações e resultados.',url:'https://www.cbmerj.rj.gov.br/cursos-e-concursos/'},
+{state:'RJ',area:'PM',name:'PMERJ — informações oficiais',status:'Acompanhar publicação oficial',detail:'Use o portal institucional e a transparência estadual. Anúncios de novos concursos não equivalem a edital publicado.',url:'https://sepm.rj.gov.br/perguntas-frequentes/',portal:'https://www.transparencia.rj.gov.br/recursos-humanos/concursos/'},
+{state:'RJ',area:'Portal',name:'Governo do RJ — Portal da Transparência / Concursos',status:'Portal oficial estadual',detail:'Acesso às áreas de Polícia Militar, Polícia Civil e Defesa Civil/CBMERJ, entre outros órgãos.',url:'https://www.transparencia.rj.gov.br/recursos-humanos/concursos/'},
+{state:'SP',area:'PM',name:'PMESP — Soldado PM de 2ª Classe 2026',status:'Edital publicado • inscrições indicadas no portal',detail:'Portal oficial informa edital de abertura em 05/11/2026, 2.000 vagas e período de inscrição de 09/11 a 22/12/2026. Confira alterações antes de agir.',url:'https://www.concursopublico.sp.gov.br/PortalConcurso/noauth/PortalDeConcursos.do?acao=exibirConcurso&idConcurso=8513&tipo=concursoInscrAberta&tipoFlag=C'},
+{state:'SP',area:'Civil',name:'Polícia Civil de São Paulo — Concursos',status:'Portal oficial de concursos',detail:'Página institucional para comunicados e informações de concursos da Polícia Civil paulista.',url:'https://www.policiacivil.sp.gov.br/portal/faces/pages_home/concurso'},
+{state:'SP',area:'Portal',name:'São Paulo — Portal de Concursos Públicos',status:'Portal oficial estadual',detail:'Consulta de concursos, autorizações, editais, cargos, inscrições e publicações oficiais.',url:'https://www.concursopublico.sp.gov.br/'},
+{state:'MG',area:'Portal',name:'Minas Gerais — Concursos Públicos',status:'Portal oficial estadual',detail:'Página do Governo de Minas que direciona para concursos da PMMG, CBMMG e PCMG e para os certames em andamento.',url:'https://www.mg.gov.br/gabinetemilitar/pagina/concursos-publicos'},
+{state:'MG',area:'Bombeiros',name:'CBMMG — Concursos Públicos',status:'Portal oficial da corporação',detail:'Consulta de concursos em andamento, realizados, editais, cronogramas e documentos.',url:'https://www.bombeiros.mg.gov.br/concursos-publicos'},
+{state:'MG',area:'Civil',name:'PCMG — portal institucional',status:'Acompanhar comunicados oficiais',detail:'Use o portal oficial e a página estadual de concursos para validar edital, retificações e situação atual.',url:'https://www.policiacivil.mg.gov.br/'},
+{state:'MG',area:'PM',name:'PMMG — portal institucional',status:'Acompanhar publicações oficiais',detail:'Consulte o portal institucional e confirme a situação diretamente no documento oficial.',url:'https://www.policiamilitar.mg.gov.br/'},
+{state:'DF',area:'Civil',name:'PCDF — Concursos Públicos',status:'Editais e etapas no portal do GDF',detail:'Acompanhe os certames da Polícia Civil do DF, incluindo editais, retificações, inscrições e resultados.',url:'https://www.economia.df.gov.br/en/category/gestao-de-pessoas/concursos'},
+{state:'DF',area:'PM',name:'PMDF — Concursos',status:'CFO em planejamento / CFP com informações de certame anterior',detail:'A página institucional informa o estágio do Curso de Formação de Oficiais e mantém dados do concurso de praças. Confirme atualização e edital vigente.',url:'https://portal.pm.df.gov.br/concursos/'},
+{state:'DF',area:'Bombeiros',name:'CBMDF — Concursos',status:'Portal oficial de concursos',detail:'Acompanhe editais, retificações e resultados. A página consultada reúne documentos do Curso de Habilitação de Oficiais Bombeiros de 2025.',url:'https://www.cbm.df.gov.br/lai/concursos/'},
+{state:'DF',area:'Penal',name:'SEAPE/DF — Polícia Penal',status:'Portal institucional',detail:'Fonte oficial da Secretaria de Administração Penitenciária. O último concurso citado nas fontes consultadas já teve curso de formação e homologação; não tratar como edital aberto.',url:'https://www.seape.df.gov.br/'},
+{state:'Nacional',area:'Federal',name:'Polícia Federal — Concursos',status:'Portal oficial federal',detail:'Editais, provas, gabaritos, resultados e informações dos concursos da carreira policial federal.',url:'https://www.gov.br/pf/pt-br/acesso-a-informacao/servidores/concursos'},
+{state:'Nacional',area:'Federal',name:'Polícia Federal — Editais e documentos',status:'Arquivo oficial de editais',detail:'Acesso a editais recentes e anteriores da carreira policial e de cargos administrativos.',url:'https://www.gov.br/pf/pt-br/acesso-a-informacao/servidores/concursos/edital'}
+];
+function renderNoticeBoard(){
+ const st=document.getElementById('noticeState').value,ar=document.getElementById('noticeArea').value;
+ const items=noticeSources.filter(x=>(st==='Todos'||x.state===st)&&(ar==='Todas'||x.area===ar));
+ document.getElementById('noticeCount').textContent=items.length+' fonte(s) oficial(is) nesta seleção.';
+ document.getElementById('noticeBoard').innerHTML=items.map(x=>'<div class="panel"><div class="section-head"><h3>'+x.name+'</h3><span class="pill">'+x.state+'</span></div><p><b>'+x.status+'</b></p><p class="muted">'+x.detail+'</p><a class="btn" href="'+x.url+'" target="_blank" rel="noopener">Abrir fonte oficial ↗</a>'+(x.portal?'<a class="btn secondary" style="margin-left:6px" href="'+x.portal+'" target="_blank" rel="noopener">Portal institucional ↗</a>':'')+'</div>').join('')||'<div class="panel">Nenhuma fonte encontrada para esse filtro.</div>';
+}
+
 function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function tafStart(){if(tafInterval)return;tafInterval=setInterval(()=>{tafSeconds++;document.getElementById('tafClock').textContent=fmtTime(tafSeconds)},1000)}
 function tafPause(){clearInterval(tafInterval);tafInterval=null}
