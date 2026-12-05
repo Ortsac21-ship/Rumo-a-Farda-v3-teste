@@ -172,7 +172,31 @@ function renderWeek(){document.getElementById("weekList").innerHTML=week.map((w,
 function todayIndex(){let d=new Date().getDay();return d===0?6:d-1}
 function renderToday(){let i=todayIndex(),w=week[i];document.getElementById("todayTask").innerHTML=`<div class="task"><div class="day">${w[0]}</div><div><p><b>${w[1]}</b></p><small>${w[2]}</small></div></div>`}
 function renderSubjects(){document.getElementById("subjectGrid").innerHTML=subjects.map((s,i)=>`<button class="tile" onclick="openLesson(${i})"><b>${s.icon} ${s.name}</b><small>${s.lesson}</small></button>`).join("");document.getElementById("allSubjects").innerHTML=subjects.map(s=>`<div class="task"><div>${s.icon}</div><div><b>${s.name}</b><br><small class="muted">${s.lesson}</small></div></div>`).join("");document.getElementById("studySubject").innerHTML=subjects.map(s=>`<option>${s.name}</option>`).join("")}
-function openLesson(i){let s=subjects[i],c=channels[i];document.getElementById("lessonPanel").classList.remove("hidden");document.getElementById("lessonTitle").textContent=s.icon+" "+s.lesson;document.getElementById("lessonBody").innerHTML=s.body;document.getElementById("lessonChannel").textContent="Canal recomendado: "+c.channel+". O link abre resultados de aulas desse canal para o assunto; escolha o vídeo que melhor acompanha a explicação.";document.getElementById("youtubeLesson").href="https://www.youtube.com/results?search_query="+encodeURIComponent(c.query+" "+c.channel);document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth"})}
+function openLesson(i){function openLesson(i){
+  let s=subjects[i],c=channels[i];
+  document.getElementById("lessonPanel").classList.remove("hidden");
+  document.getElementById("lessonTitle").textContent=s.icon+" "+s.lesson;
+  document.getElementById("lessonBody").innerHTML=s.body;
+  document.getElementById("lessonChannel").textContent=
+    "Canal recomendado: "+c.channel+
+    ". Pesquise pelo conteúdo específico desta aula e confira se o vídeo corresponde ao tema estudado.";
+  let busca=s.lesson+" "+c.query+" "+c.channel+" aula completa";
+  document.getElementById("youtubeLesson").href=
+    "https://www.youtube.com/results?search_query="+encodeURIComponent(busca);
+  document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth"});
+}
+  let s=subjects[i],c=channels[i];
+  document.getElementById("lessonPanel").classList.remove("hidden");
+  document.getElementById("lessonTitle").textContent=s.icon+" "+s.lesson;
+  document.getElementById("lessonBody").innerHTML=s.body;
+  document.getElementById("lessonChannel").textContent=
+    "Canal recomendado: "+c.channel+
+    ". Pesquise pelo conteúdo específico desta aula e confira se o vídeo corresponde ao tema estudado.";
+  let busca=s.lesson+" "+c.query+" "+c.channel+" aula completa";
+  document.getElementById("youtubeLesson").href=
+    "https://www.youtube.com/results?search_query="+encodeURIComponent(busca);
+  document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth"});
+}
 function startToday(){const i=todayIndex();if(i===6){go("questoes");return}const subjectIndex=[0,1,2,3,4,6][i];go("estudar");openLesson(subjectIndex)}
 function renderQuiz(){document.getElementById("quiz").innerHTML=questions.map((q,i)=>`<div class="question"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}">${a}</label>`).join("")}<div id="fb${i}"></div></div>`).join("");document.getElementById("quizResult").innerHTML=""}
 function gradeQuiz(){let correct=0;questions.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),ok=v&&+v.value===q.c;if(ok)correct++;document.getElementById("fb"+i).innerHTML=`<div class="feedback">${ok?"<b>Correto!</b>":"<b>Vamos revisar.</b>"} ${q.e}</div>`});state.scores.push({date:localDate(),correct,total:questions.length});persist();document.getElementById("quizResult").innerHTML=`<div class="feedback"><b>Resultado: ${correct} de ${questions.length}.</b> ${correct===5?"Excelente!": "Revise as explicações e tente novamente."}</div>`}
