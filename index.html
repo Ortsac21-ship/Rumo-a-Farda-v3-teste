@@ -86,7 +86,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
   <div class="panel"><h3>Preparação física — em desenvolvimento</h3><p class="muted">Futuramente: planos de TAF por carreira, estado, cargo e edital, com metas de corrida, força, resistência e acompanhamento. Os índices serão configurados conforme o edital oficial de cada seleção.</p><span class="pill">Próxima expansão</span></div>
  <div class="panel"><h3>Perfil de concurso</h3><label>Minha carreira</label><select id="career"><option>CFO CBMERJ — Oficial Combatente</option><option>Polícia Federal — trilha geral</option><option>Polícia Civil — trilha geral</option><option>Outro concurso policial</option></select><p class="muted">A seleção de carreira será usada para personalizar matérias e metas nas próximas atualizações.</p><button class="secondary" onclick="saveCareer()">Salvar carreira</button></div>
 </section>
-<footer>Rumo à Farda • Versão 2.1 • Projeto independente • Seus registros ficam neste navegador.</footer>
+<footer>Rumo à Farda • Versão 3.0 (protótipo) • Projeto independente • Seus registros ficam neste navegador.</footer>
 </main>
 
 <section id="carreira" class="tab hidden">
@@ -172,29 +172,19 @@ function renderWeek(){document.getElementById("weekList").innerHTML=week.map((w,
 function todayIndex(){let d=new Date().getDay();return d===0?6:d-1}
 function renderToday(){let i=todayIndex(),w=week[i];document.getElementById("todayTask").innerHTML=`<div class="task"><div class="day">${w[0]}</div><div><p><b>${w[1]}</b></p><small>${w[2]}</small></div></div>`}
 function renderSubjects(){document.getElementById("subjectGrid").innerHTML=subjects.map((s,i)=>`<button class="tile" onclick="openLesson(${i})"><b>${s.icon} ${s.name}</b><small>${s.lesson}</small></button>`).join("");document.getElementById("allSubjects").innerHTML=subjects.map(s=>`<div class="task"><div>${s.icon}</div><div><b>${s.name}</b><br><small class="muted">${s.lesson}</small></div></div>`).join("");document.getElementById("studySubject").innerHTML=subjects.map(s=>`<option>${s.name}</option>`).join("")}
-function openLesson(i){function openLesson(i){
-  let s=subjects[i],c=channels[i];
+function openLesson(i){
+  activeLessonIndex=i;
+  const s=subjects[i],c=channels[i];
   document.getElementById("lessonPanel").classList.remove("hidden");
   document.getElementById("lessonTitle").textContent=s.icon+" "+s.lesson;
   document.getElementById("lessonBody").innerHTML=s.body;
   document.getElementById("lessonChannel").textContent=
     "Canal recomendado: "+c.channel+
     ". Pesquise pelo conteúdo específico desta aula e confira se o vídeo corresponde ao tema estudado.";
-  let busca=s.lesson+" "+c.query+" "+c.channel+" aula completa";
+  const busca=s.lesson+" "+c.query+" "+c.channel+" aula completa";
   document.getElementById("youtubeLesson").href=
     "https://www.youtube.com/results?search_query="+encodeURIComponent(busca);
-  document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth"});
-}
-  let s=subjects[i],c=channels[i];
-  document.getElementById("lessonPanel").classList.remove("hidden");
-  document.getElementById("lessonTitle").textContent=s.icon+" "+s.lesson;
-  document.getElementById("lessonBody").innerHTML=s.body;
-  document.getElementById("lessonChannel").textContent=
-    "Canal recomendado: "+c.channel+
-    ". Pesquise pelo conteúdo específico desta aula e confira se o vídeo corresponde ao tema estudado.";
-  let busca=s.lesson+" "+c.query+" "+c.channel+" aula completa";
-  document.getElementById("youtubeLesson").href=
-    "https://www.youtube.com/results?search_query="+encodeURIComponent(busca);
+  document.getElementById("lessonQuizPanel").classList.add("hidden");
   document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth"});
 }
 function startToday(){const i=todayIndex();if(i===6){go("questoes");return}const subjectIndex=[0,1,2,3,4,6][i];go("estudar");openLesson(subjectIndex)}
