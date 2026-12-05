@@ -1,0 +1,11 @@
+RUMO À FARDA — PACOTE V3.0 (BASE DE IMPLEMENTAÇÃO)
+Arquivos: index.html, manifest.json, sw.js.
+
+IMPORTANTE:
+- Faça backup da versão publicada antes de substituir arquivos.
+- Este pacote amplia a interface com escolha de carreira/estado, Passo a Passo do Guerreiro, cronômetros e registros locais do Personal TAF, e protótipo local da Confraria.
+- A escolha de carreira é salva somente neste navegador. A curadoria de editais, provas, gabaritos, aulas e vídeos oficiais ainda precisa ser realizada por carreira/seleção e validada com fontes oficiais. Não há previsão automática de edital.
+- A Confraria deste pacote NÃO é uma rede social multiusuário: posts ficam apenas no dispositivo. Para contas, feed entre pessoas, seguidores, bloqueio/denúncia e privacidade efetiva, é necessário configurar backend, autenticação, banco de dados e políticas de acesso (por exemplo, Supabase). Não publique como rede social pronta.
+- O TAF fornece cronômetros e registro local, não substitui orientação profissional nem define índices oficiais.
+- Privacidade: não insira dados pessoais em publicações. A aplicação deve cumprir a LGPD. A frase sobre boas práticas americanas não representa certificação nem declaração de conformidade com leis dos EUA.
+- Antes da publicação, testar no celular e conferir o service worker e os dados locais.
