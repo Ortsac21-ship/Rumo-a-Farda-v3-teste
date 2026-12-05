@@ -402,5 +402,6 @@ let cfoAnswered=false;
 function renderCfoQuiz(){cfoAnswered=false;document.getElementById('cfoQuiz').innerHTML=cfoQuestions.map((q,i)=>'<div class="question"><b>'+(i+1)+'. '+q.q+'</b>'+q.a.map((a,j)=>'<label class="option"><input type="radio" name="cfoq'+i+'" value="'+j+'">'+a+'</label>').join('')+'<div id="cfofb'+i+'"></div></div>').join('');document.getElementById('cfoQuizResult').innerHTML=''}
 function gradeCfoQuiz(){if(cfoAnswered)return;let missing=cfoQuestions.filter((q,i)=>!document.querySelector('input[name="cfoq'+i+'"]:checked')).length;if(missing){alert('Responda as '+missing+' questões que faltam.');return}let n=0;cfoQuestions.forEach((q,i)=>{let v=document.querySelector('input[name="cfoq'+i+'"]:checked'),ok=+v.value===q.c;if(ok)n++;document.getElementById('cfofb'+i).innerHTML='<div class="feedback">'+(ok?'Correto. ':'Revise. ')+q.e+'</div>'});cfoAnswered=true;document.getElementById('cfoQuizResult').innerHTML='<div class="feedback"><b>Resultado: '+n+'/10 ('+(n*10)+'%).</b> '+(n>=8?'Muito bem!':'Revise os pontos do edital e refaça o diagnóstico.')+'</div>';state.scores.push({date:localDate(),correct:n,total:10});persist()}
 renderCfoQuiz();
-\n</script>
+
+</script>
 </body></html>
