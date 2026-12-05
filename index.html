@@ -117,7 +117,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
  <div class="panel"><h2>Personal TAF</h2><p class="muted">Cronômetros e registros de treino. Os índices oficiais variam por carreira, edital, sexo/faixa etária quando aplicável e etapa; confirme sempre o documento da sua seleção.</p>
  <label>Exercício</label><select id="tafExercise"><option>Corrida</option><option>Flexão</option><option>Abdominal</option><option>Barra</option><option>Natação</option><option>Outro</option></select>
  <div class="grid"><div class="stat"><strong id="tafClock">00:00</strong><span>cronômetro</span></div><div class="stat"><strong id="restClock">00:00</strong><span>descanso</span></div></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button onclick="tafStart()">Iniciar</button><button class="secondary" onclick="tafPause()">Pausar</button><button class="secondary" onclick="tafReset()">Zerar</button><button class="gold" onclick="restStart()">Iniciar descanso</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button onclick="tafStart()">Iniciar</button><button class="secondary" onclick="tafPause()">Pausar treino</button><button class="secondary" onclick="restPause()">Pausar descanso</button><button class="secondary" onclick="tafReset()">Zerar</button><button class="gold" onclick="restStart()">Iniciar descanso</button></div>
  <label>Resultado / observações</label><input id="tafResult" placeholder="Ex.: 2.000 m em 12 min ou 25 repetições">
  <button class="secondary" onclick="tafSave()">Registrar treino</button><div id="tafHistory" class="feedback">Nenhum treino registrado neste aparelho.</div>
  <p class="muted">Antes de iniciar treinamento intenso, especialmente após sedentarismo ou lesão, procure avaliação profissional. Vídeos e protocolos específicos serão vinculados somente após validação do edital.</p>
@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
  <div class="panel"><h2>CONFRARIA</h2><p>Organize suas conquistas e rascunhos. A Confraria ainda funciona somente neste aparelho.</p>
  <label>Visibilidade do perfil (preferência local)</label><select id="profilePrivacy"><option value="private">Privado (padrão)</option><option value="public">Público (apenas preferência)</option></select><p class="muted" id="profilePrivacyStatus">Perfil privado neste aparelho.</p>
  <label>Visibilidade desta publicação</label><select id="postPrivacy"><option value="private">Somente eu</option><option value="followers">Seguidores aprovados</option><option value="public">Público</option></select>
- <label>Sua publicação</label><textarea id="communityPost" placeholder="Conquista, dúvida ou dica de estudo..."></textarea>
+ <label>Sua publicação (até 500 caracteres)</label><textarea id="communityPost" maxlength="500" placeholder="Conquista, dúvida ou dica de estudo..."></textarea>
  <button onclick="publishLocal()">Publicar neste aparelho</button><div id="communityFeed"></div>
  <p class="muted"><b>Importante:</b> esta edição inicial guarda publicações apenas neste navegador. Ela não é uma rede social conectada entre pessoas. Login, seguidores, bloqueio, denúncia e feed compartilhado exigem backend seguro e ainda precisam ser configurados antes de ativar a comunidade pública.</p>
  </div>
@@ -255,7 +255,26 @@ Object.assign(lessonBanks, {"0":[{"q":"Qual é o tema de um texto?","a":["A opin
 const oldOpenLesson=openLesson;openLesson=function(i){activeLessonIndex=i;oldOpenLesson(i);document.getElementById('lessonQuizPanel').classList.add('hidden')};
 const oldSaveLog=saveLog;saveLog=function(){oldSaveLog();renderJourney()};
 const oldPersist=persist;persist=function(){oldPersist();renderJourney()};
-loadPlan();renderJourney();armReminder();loadCommunitySettings();
+loadPlan();renderJourney();armReminder();loadCommunitySettings();loadCareerV3();
+function nextPlannedWeekIndex(){
+ const chosen=state.plan.days||[1,2,3,4,5],today=new Date().getDay();
+ for(let offset=0;offset<7;offset++){const day=(today+offset)%7;if(chosen.includes(day))return day===0?6:day-1}
+ return 0;
+}
+renderToday=function(){
+ const chosen=state.plan.days||[1,2,3,4,5],today=new Date().getDay();
+ const selected=chosen.includes(today),idx=selected?(today===0?6:today-1):nextPlannedWeekIndex(),w=week[idx];
+ document.getElementById("todayTask").innerHTML=`<div class="task"><div class="day">${selected?'HOJE':w[0]}</div><div><p><b>${w[1]}</b></p><small>${selected?w[2]:'Próxima sessão programada: '+w[2]}</small></div></div>`;
+};
+startToday=function(){
+ const chosen=state.plan.days||[1,2,3,4,5],today=new Date().getDay();
+ const day=chosen.includes(today)?today:((nextPlannedWeekIndex()+1)%7);
+ const idx=day===0?6:day-1;
+ if(idx===6){go("questoes");return}
+ const subjectIndex=[0,1,2,3,4,6][idx];
+ go("estudar");openLesson(subjectIndex);
+};
+renderToday();
 
 
 // Rumo à Farda 3.0 - módulos adicionais locais
@@ -272,16 +291,27 @@ function saveCareerV3(){
  localStorage.setItem('rf_v3_career',JSON.stringify(data));
  document.getElementById('careerSaved').textContent=`Missão salva neste aparelho: ${data.name||data.area} • ${data.state} • ${data.role||'cargo a definir'}. A curadoria do edital específico ainda precisa ser validada.`;
 }
+function loadCareerV3(){
+ try{const d=JSON.parse(localStorage.getItem('rf_v3_career')||'null');if(!d)return;
+ document.getElementById('careerArea').value=d.area||'Militar estadual';
+ document.getElementById('careerState').value=d.state||'Nacional';
+ document.getElementById('careerName').value=d.name||'';
+ document.getElementById('careerRole').value=d.role||'';
+ document.getElementById('careerSaved').textContent=`Missão carregada: ${d.name||d.area} • ${d.state} • ${d.role||'cargo a definir'}.`;
+ }catch(e){document.getElementById('careerSaved').textContent='Não foi possível carregar a missão salva.'}
+}
 function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function tafStart(){if(tafInterval)return;tafInterval=setInterval(()=>{tafSeconds++;document.getElementById('tafClock').textContent=fmtTime(tafSeconds)},1000)}
-function tafPause(){clearInterval(tafInterval);tafInterval=null;clearInterval(restInterval);restInterval=null}
-function tafReset(){tafPause();tafSeconds=0;restSeconds=0;document.getElementById('tafClock').textContent='00:00';document.getElementById('restClock').textContent='00:00'}
+function tafPause(){clearInterval(tafInterval);tafInterval=null}
+function restPause(){clearInterval(restInterval);restInterval=null}
+function tafReset(){tafPause();restPause();tafSeconds=0;restSeconds=0;document.getElementById('tafClock').textContent='00:00';document.getElementById('restClock').textContent='00:00'}
 function restStart(){if(restInterval)return;restInterval=setInterval(()=>{restSeconds++;document.getElementById('restClock').textContent=fmtTime(restSeconds)},1000)}
 function tafSave(){const result=document.getElementById('tafResult').value.trim();if(!result){alert('Informe o resultado ou uma observação antes de salvar.');return}const item={exercise:document.getElementById('tafExercise').value,result,elapsed:fmtTime(tafSeconds),date:new Date().toLocaleDateString('pt-BR')};let a=JSON.parse(localStorage.getItem('rf_v3_taf')||'[]');a.unshift(item);localStorage.setItem('rf_v3_taf',JSON.stringify(a.slice(0,30)));document.getElementById('tafResult').value='';renderTafHistory()}
 function renderTafHistory(){const a=JSON.parse(localStorage.getItem('rf_v3_taf')||'[]');const box=document.getElementById('tafHistory');box.textContent='';if(!a.length){box.textContent='Nenhum treino registrado neste aparelho.';return}a.forEach(x=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=x.exercise;p.append(b,document.createTextNode(' • '+x.date+' • '+x.elapsed));const detail=document.createElement('div');detail.textContent=x.result||'';p.append(detail);box.append(p)})}
 function saveProfilePrivacy(){localStorage.setItem('rf_v3_profile_privacy',document.getElementById('profilePrivacy').value);document.getElementById('profilePrivacyStatus').textContent='Preferência salva neste aparelho. Ela não publica nem compartilha seu perfil.'}
 function publishLocal(){const text=document.getElementById('communityPost').value.trim();if(!text){alert('Escreva algo antes de publicar.');return}const item={text,privacy:document.getElementById('postPrivacy').value,date:new Date().toLocaleString('pt-BR')};let a=JSON.parse(localStorage.getItem('rf_v3_posts')||'[]');a.unshift(item);localStorage.setItem('rf_v3_posts',JSON.stringify(a.slice(0,50)));document.getElementById('communityPost').value='';renderLocalFeed()}
-function renderLocalFeed(){const a=JSON.parse(localStorage.getItem('rf_v3_posts')||'[]');const feed=document.getElementById('communityFeed');feed.textContent='';if(!a.length){const p=document.createElement('p');p.className='muted';p.textContent='Nenhuma publicação neste aparelho.';feed.append(p);return}a.forEach(x=>{const card=document.createElement('div');card.className='feedback';const small=document.createElement('small');small.textContent=x.date+' • '+(x.privacy==='public'?'Marcada como pública (local)':x.privacy==='followers'?'Marcada para seguidores (local)':'Somente neste aparelho');const p=document.createElement('p');p.textContent=x.text;card.append(small,p);feed.append(card)})}
+function deleteLocalPost(index){let a=JSON.parse(localStorage.getItem('rf_v3_posts')||'[]');if(index<0||index>=a.length)return;a.splice(index,1);localStorage.setItem('rf_v3_posts',JSON.stringify(a));renderLocalFeed()}
+function renderLocalFeed(){const a=JSON.parse(localStorage.getItem('rf_v3_posts')||'[]');const feed=document.getElementById('communityFeed');feed.textContent='';if(!a.length){const p=document.createElement('p');p.className='muted';p.textContent='Nenhuma publicação neste aparelho.';feed.append(p);return}a.forEach((x,i)=>{const card=document.createElement('div');card.className='feedback';const small=document.createElement('small');small.textContent=x.date+' • '+(x.privacy==='public'?'Marcada como pública (local)':x.privacy==='followers'?'Marcada para seguidores (local)':'Somente neste aparelho');const p=document.createElement('p');p.textContent=x.text;const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Excluir publicação';del.addEventListener('click',()=>deleteLocalPost(i));card.append(small,p,del);feed.append(card)})}
 function loadCommunitySettings(){const saved=localStorage.getItem('rf_v3_profile_privacy')||'private';document.getElementById('profilePrivacy').value=saved;document.getElementById('profilePrivacy').addEventListener('change',saveProfilePrivacy);document.getElementById('profilePrivacyStatus').textContent='Perfil '+(saved==='public'?'marcado como público':'mantido privado')+' neste aparelho. Nenhum dado é compartilhado.'}
 
 </script>
